@@ -183,7 +183,7 @@ Many clients or instances issue expensive identical work at the exact same insta
 - **Reuse one pooled client per dependency** across the process lifetime.
 - **Evict idle connections *before* intermediaries do**: set pool `max_idle_time` < firewall/ALB idle timeout (e.g., 30–45s for 60s ALB timeout) and enable TCP keep-alives / DB dead-connection detection. Prefer idle-swept pools over blind LIFO.
 - **Always bound pool checkout wait** (`acquire_timeout`) and wrap every resource in RAII (`Drop`) / independent `try...finally` cleanup (and always cancel/drain unused `fetch` bodies).
-- **Retry stale keep-alive resets once — for idempotent requests only** (see `references/scale-and-async-discipline.md`).
+- **Retry stale keep-alive resets once — for idempotent requests only** (see `references/runtime-resilience-idioms.md`).
 
 ---
 
