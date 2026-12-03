@@ -23,4 +23,3 @@ Canonical repository: `https://gitlab.home.shdr.ch/so/skills` (mirrored to `http
 - `api-security` — authentication, authorization, injection/SSRF/rate-limit defenses, and fail-closed API design
 - `observability-instrumentation` — OpenTelemetry auto-instrumentation, structured high-cardinality events, tracing, and SLOs
 - `debugging-discipline` — hypothesis-driven root-cause isolation, minimal reproduction, and verification
-- `web-accessibility` — semantic HTML, keyboard navigation, ARIA discipline, focus management, and contrast
