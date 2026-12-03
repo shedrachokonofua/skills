@@ -1,12 +1,12 @@
 ---
 name: sql-performance
 description: >-
-  Design fast SQL schemas, indexes, joins, pagination, and batch writes for SQLite/D1, PostgreSQL, and relational databases. Use when writing migrations, queries, ORMs, pagination, or investigating slow SQL and full-table scans.
+  Design fast SQL schemas, indexes, joins, pagination, batch writes, and storage-engine layouts for SQLite/D1, PostgreSQL, MySQL, and columnar OLAP stores. Use when writing migrations, queries, ORMs, pagination, selecting B-tree/LSM/columnar/specialized indexes, or investigating slow SQL and full-table scans.
 ---
 
 # SQL Performance
 
-SQL abstracts *what* to fetch, not *how* the engine fetches it. Index design is a developer responsibility because only application code knows the real access paths. Grounded in Markus Winand's *SQL Performance Explained* and B-tree internals across SQLite/D1, PostgreSQL, and MySQL.
+SQL abstracts *what* to fetch, not *how* the engine fetches it. Index and storage-layout design is a developer responsibility because only application code knows the real access paths. Grounded in Markus Winand's *SQL Performance Explained* and Martin Kleppmann & Chris Riccomini's *Designing Data-Intensive Applications (2nd ed.)* across SQLite/D1, PostgreSQL, MySQL, LSM stores, and columnar OLAP engines.
 
 ## Pre-Flight SQL Budget & Checklist
 
@@ -127,6 +127,24 @@ WHERE status = 'open'; -- Partial index: omits 'status' from key AND shrinks row
 
 ---
 
+## Storage Engines & OLAP
+
+SQL tuning cannot outrun a storage-layout mismatch. Before adding indexes or rewriting predicates, verify the engine fits the workload:
+
+| Workload / Pattern | Optimal Storage & Index Choice | Primary Anti-Pattern to Avoid |
+| --- | --- | --- |
+| **Interactive OLTP** (point lookups, single-row writes) | Row-oriented B-tree (PG, InnoDB) or LSM-tree (RocksDB, Cassandra) | Running wide analytical scans on OLTP tables (evicts buffer pool, spikes user p99) |
+| **Analytical OLAP** (scans & rollups over millions+ rows) | Columnar store (ClickHouse, DuckDB, Snowflake, Parquet) + batched writes | `SELECT *` (defeats projection pushdown) or row-by-row `UPDATE`/`DELETE` mutations |
+| **Write-heavy vs. range-heavy OLTP** | LSM-tree for sequential write throughput; B-tree for predictable point/range latency | Relying on LSM Bloom filters for range scans (they only help point lookups) or ignoring compaction stalls |
+| **Non-1D predicates** (geo, FTS, `%substr%`, embeddings) | `GiST`/R-tree, `GIN`/inverted, `pg_trgm`, or `IVF`/`HNSW` ANN vector indexes | Concatenated B-trees for simultaneous 2D ranges, leading wildcards, or vector similarity |
+
+Key architectural rules of thumb:
+- **Sort keys drive columnar speed:** Lead columnar `ORDER BY` / clustering keys with your primary filter + time range to unlock block pruning and RLE compression; keep raw tables for ad-hoc queries and layer materialized views only for hot, repetitive rollups.
+- **Embed only cohesive, bounded aggregates:** Document/`JSONB` locality pays off when whole aggregates are read together; normalize shared, unbounded, or frequently mutated many-to-many data to avoid whole-document write amplification and drift.
+- **Every index costs write throughput:** Add covering (`INCLUDE`) and specialized indexes only for verified query shapes, never speculatively.
+
+---
+
 ## Verification Gate (Prove It Before Shipping)
 
 Never assume an index is used because it exists. Verify plans at `N >= 1,000`–`10,000` rows after `ANALYZE`:
@@ -162,3 +180,4 @@ Load these only when you need detailed mechanics, edge cases, or verification ha
 - **[references/indexing-and-predicates.md](references/indexing-and-predicates.md)** — B-tree anatomy, leaf chains vs. depth, access vs. filter predicates, composite ordering, covering indexes (`INCLUDE`), heap vs. clustered/IOT tables, functions/casts/`LIKE`/dynamic SQL, NULLs & partial indexes, and `INSERT`/`UPDATE`/`DELETE` write costs.
 - **[references/joins-sorting-pagination.md](references/joins-sorting-pagination.md)** — Nested loop vs. hash vs. sort-merge join indexing, eliminating N+1 and row-by-row loops, pipelined `ORDER BY`/`GROUP BY` (`ASC`/`DESC`/`NULLS` rules + Winand's sort diagnostic), Top-N stopkeys, and complete **keyset (seek) pagination** patterns (row values, positional-bind `OR` trap, reverse paging, window-function caveats).
 - **[references/query-plans-and-verification.md](references/query-plans-and-verification.md)** — Complete guides to SQLite/D1 `EXPLAIN QUERY PLAN`, PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)`, and MySQL `EXPLAIN`, plus copy-paste `N = 10,000` verification harnesses and query-count test assertions.
+- **[references/storage-engines-and-olap.md](references/storage-engines-and-olap.md)** — OLTP vs. OLAP I/O physics, B-tree vs. LSM-tree amplification and compaction stalls, columnar storage (`ORDER BY` pruning, RLE/bitmaps, vectorized execution, open table formats), document vs. relational locality, and specialized indexes (`GiST`/R-tree, `GIN`/`pg_trgm`, `IVF`/`HNSW`).
