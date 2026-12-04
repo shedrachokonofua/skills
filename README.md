@@ -19,7 +19,4 @@ Canonical repository: `https://gitlab.home.shdr.ch/so/skills` (mirrored to `http
 | [`observability-instrumentation`](skills/observability-instrumentation/SKILL.md) | OpenTelemetry auto-instrumentation first + active-span enrichment, wide structured events, metric cardinality & exemplars, async Span Links, Collector pipelines/tail sampling, and event-based SLO burn alerts | Charity Majors, Liz Fong-Jones & George Miranda — *Observability Engineering*; Ted Young & Austin Parker — *Learning OpenTelemetry* |
 | [`effective-testing`](skills/effective-testing/SKILL.md) | Four Pillars & CAP trade-off, Classical vs. London isolation, observable behavior, Output > State > Communication styles, managed vs. unmanaged dependency boundaries, Humble Object, and clean DB integration tests | Vladimir Khorikov — *Unit Testing Principles, Practices, and Patterns* |
 | [`debugging-discipline`](skills/debugging-discipline/SKILL.md) | Systematic 9-rule debugging: check the plug, deterministic reproducers, direct observation before theorizing, divide-and-conquer / `git bisect`, one change at a time, audit trails, and causal fix verification | David J. Agans — *Debugging: The 9 Indispensable Rules* |
-
-## Planned Additions
-
-- `performance-profiling` — 5-resource wall-clock accounting, On-CPU vs. Off-CPU, tail latency, and unprivileged profiling playbooks *(pending retry/completion of Gregg & Sites)*
+| [`performance-profiling`](skills/performance-profiling/SKILL.md) | 5-resource wall-clock latency attribution, USE & TSA methods, On-CPU vs. Off-CPU & flame graphs, active benchmarking, and unprivileged container & Linux `perf`/eBPF profiling playbooks | Richard L. Sites — *Understanding Software Dynamics*; Brendan Gregg — *Systems Performance (2nd ed.)* |

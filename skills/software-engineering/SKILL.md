@@ -43,6 +43,7 @@ Select the 1–3 specialized child skills matching what your task or diff touche
 | Telemetry, tracing, structured logging, metrics, OTel auto-instrumentation, Collector pipelines, sampling, SLO alerts | **`observability-instrumentation`** | OTel API vs. SDK, zero-code auto-instrumentation + active-span enrichment, wide events, metric cardinality & exemplars, async Span Links, Collector redaction/tail sampling, SLO burn alerts |
 | Writing/reviewing tests, flaky or brittle suites, deciding what to mock, DB test harnesses, refactoring code for testability | **`effective-testing`** | Four Pillars & CAP trade-off, Classical vs. London isolation, observable behavior, Output > State > Communication styles, managed vs. unmanaged deps, Humble Object, DB test lifecycle |
 | Failing tests, production incidents, regressions, Heisenbugs, race/config mysteries, or stalled root-cause hunts | **`debugging-discipline`** | Nine Rules workflow: check the plug, deterministic reproducer, observe before theorizing, divide-and-conquer / `git bisect`, one change at a time, audit trail, causal fix verification |
+| Slow requests, p99/p99.9 tail spikes, CPU/memory/I/O/lock bottlenecks, container throttling, or benchmark validation | **`performance-profiling`** | 5-resource wall-clock accounting, USE & TSA methods, On-CPU vs. Off-CPU & flame graphs, active benchmarking, unprivileged container (`bun`/`node`/Playwright/`hyperfine`/`oha`) & Linux `perf`/eBPF playbooks |
 
 ---
 
@@ -54,6 +55,7 @@ Select the 1–3 specialized child skills matching what your task or diff touche
 - **Async consumer, outbox publisher, or CDC read model** → `event-driven-and-streaming` + `transactions-and-consistency` + `observability-instrumentation`
 - **Major refactor, new core module, or library API** → `software-design` + `effective-testing`
 - **Production incident, regression, or flaky test** → `debugging-discipline` + `observability-instrumentation` *(then route to the confirmed layer skill)*
+- **Slow endpoint, tail-latency spike, or benchmark regression** → `performance-profiling` *(measure first, then hand off to `sql-performance`, `app-performance`, or `production-resilience`)*
 
 ---
 
@@ -70,5 +72,5 @@ Select the 1–3 specialized child skills matching what your task or diff touche
 3. **Report high-signal findings only:** Cite `[file:line]`, concrete scaling math / interleaving / exploit path / design red flag, impact, and minimal structural fix. Skip style nitpicks and `< 1 ms` cold-path allocations.
 
 ### 3. Debugging Slowness or Failures
-1. **Start with `debugging-discipline`** (and `observability-instrumentation` if live telemetry is involved): check the plug, capture baseline evidence, and isolate the failing layer before editing code.
+1. **Start with `debugging-discipline` or `performance-profiling`** (plus `observability-instrumentation` for live traces/events): check the plug, account for 100% of wall-clock time or failure symptoms, and isolate the failing layer before editing code.
 2. **Route to the confirmed bottleneck skill(s)** and fix the underlying root cause — never mask it with larger timeouts, sleeps, or blind retries.
