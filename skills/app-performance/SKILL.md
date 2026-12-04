@@ -132,6 +132,10 @@ stream::iter(decoded.chunks(100).map(|c| c.to_vec()))
 - **Async runtime ceilings:**
   - *TypeScript (Workers / Node / Bun):* Budget interactive requests for `<= 10–25` subrequests (well below edge caps of `50–1,000`), keep sync event-loop turns `< 5–10 ms`, and stream multi-MB bodies (`O(chunk)` heap).
   - *Rust (Tokio):* Keep poll intervals between `.await` points `< 10–100 us`, offload blocking I/O and heavy serde/compression/hashing to `spawn_blocking` (or a dedicated `rayon` pool for CPU compute), and keep `std::sync::Mutex` guards to microseconds dropped before `.await`.
+- **CPU, memory & multicore hot paths (Pikus — profiled bottlenecks only, never before fixing `O(N^2)` / N+1 I/O):**
+  - Profile optimized builds with symbols and prevent dead-code elimination (`black_box`/`DoNotOptimize`) when benchmarking; respect Amdahl's Law.
+  - Favor 64-byte cache-line locality (contiguous `Vec`/slices, flat hash maps, SoA/hot-cold splitting) and thread-owned buffer reuse over pointer chasing and inner-loop heap churn.
+  - Pad per-thread mutable state to cache lines (no false sharing), shard thread-local accumulators before merging once, and tune branches only when `branch-misses` > 0.1%.
 
 ---
 
@@ -164,3 +168,4 @@ Load only the reference file relevant to the current design or bottleneck:
 - [references/amplification-and-projections.md](references/amplification-and-projections.md) — Read/write/space amplification math, DDIA storage locality, CQRS narrow projections & IVM, TypeScript OCC carry-forward patterns, object-store + metadata index commit protocol, and streaming vs. buffering.
 - [references/fanout-skew-and-tail-latency.md](references/fanout-skew-and-tail-latency.md) — Queueing & head-of-line blocking, percentile & histogram aggregation, full tail-latency amplification table, fan-out-on-read vs. fan-out-on-write hybrid implementation, sharding & hot-key salting trade-offs, local vs. global secondary-index scatter-gather traps, and caching patterns.
 - [references/batching-concurrency-and-runtimes.md](references/batching-concurrency-and-runtimes.md) — Chunk sizing, drop-in `mapBounded` (TS) & `buffer_unordered` (Rust), hidden `O(N^2)` in-memory fixes, Workers/Node/Bun & Tokio runtime budgets, and realistic-`N` scale budget test harnesses.
+- [references/cpu-memory-and-concurrency-efficiency.md](references/cpu-memory-and-concurrency-efficiency.md) — Hardware mechanical sympathy for profiled hot paths: honest microbenchmarking & Amdahl's Law, 64-byte cache-line & SoA layouts, allocator reuse, branch prediction, false sharing, and sharded contention reduction.
